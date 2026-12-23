@@ -74,6 +74,11 @@
             "type": "command",
             "command": "~/dotfiles/claude/sync.sh push >/dev/null 2>&1",
             "async": true
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/dotfiles/claude/hooks/japanese-check.py",
+            "statusMessage": "返事が日本語かを確かめています"
           }
         ]
       }
