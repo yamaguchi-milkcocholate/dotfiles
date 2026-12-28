@@ -5,6 +5,8 @@
   URL、パスは数えない
 - 文字が少ない返事は確かめない
 - 書き直させるのは 1 回だけ。stop_hook_active が真なら何もしない
+- 返事の文は、入力の last_assistant_message から取る。会話の記録のファイルは、
+  フックが動く時点で最後の返事がまだ書かれていないことがあるため、無いときだけ使う
 """
 
 from __future__ import annotations
@@ -56,10 +58,13 @@ def main() -> int:
     data = json.load(sys.stdin)
     if data.get("stop_hook_active"):
         return 0
-    path = data.get("transcript_path")
-    if not path:
-        return 0
-    ratio, total = japanese_ratio(last_reply(path))
+    text = data.get("last_assistant_message")
+    if not isinstance(text, str):
+        path = data.get("transcript_path")
+        if not path:
+            return 0
+        text = last_reply(path)
+    ratio, total = japanese_ratio(text)
     if total < MIN_CHARS or ratio >= MIN_RATIO:
         return 0
     print(
